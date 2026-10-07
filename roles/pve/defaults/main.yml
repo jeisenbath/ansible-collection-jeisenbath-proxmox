@@ -1,0 +1,12 @@
+---
+# defaults file for pve
+pve_disable_email_notifications: false
+pve_sources_remove_default: false
+pve_ntp_servers:
+  - 0.pool.ntp.org
+  - 1.pool.ntp.org
+  - 2.pool.ntp.org
+  - 3.pool.ntp.org
+pve_timezone: America/Chicago
+pve_consent_text: KioqCgojIFRoaXMgc3lzdGVtIGlzIGZvciB0aGUgdXNlIG9mIGF1dGhvcml6ZWQgdXNlcnMgb25seS4KClVzYWdlIG9mIHRoaXMgc3lzdGVtIG1heSBiZSBtb25pdG9yZWQgYW5kIHJlY29yZGVkIGJ5IHN5c3RlbSBwZXJzb25uZWwuCgpBbnlvbmUgdXNpbmcgdGhpcyBzeXN0ZW0gZXhwcmVzc2x5IGNvbnNlbnRzIHRvIHN1Y2ggbW9uaXRvcmluZyBhbmQgaXMgYWR2aXNlZCB0aGF0IGlmIHN1Y2ggbW9uaXRvcmluZyByZXZlYWxzIHBvc3NpYmxlIGV2aWRlbmNlIG9mIGNyaW1pbmFsIGFjdGl2aXR5LCBzeXN0ZW0gcGVyc29ubmVsIG1heSBwcm92aWRlIHRoZSBldmlkZW5jZSBmcm9tIHN1Y2ggbW9uaXRvcmluZyB0byBsYXcgZW5mb3JjZW1lbnQgb2ZmaWNpYWxzLgoKKioq # noqa: yaml[line-length]
+...

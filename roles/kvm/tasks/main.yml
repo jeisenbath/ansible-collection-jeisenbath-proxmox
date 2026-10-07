@@ -1,0 +1,101 @@
+---
+# tasks file for kvm
+- name: Deploy VM
+  community.general.proxmox_kvm:
+    api_host: "{{ kvm_proxmox_api_host }}"
+    api_user: "{{ kvm_proxmox_api_user }}"
+    api_password: "{{ kvm_proxmox_api_password | default(omit) }}"
+    api_token_id: "{{ kvm_proxmox_api_token_id | default(omit) }}"
+    api_token_secret: "{{ kvm_proxmox_api_token_secret | default(omit) }}"
+    validate_certs: "{{ kvm_validate_certs }}"
+    node: "{{ kvm_proxmox_host }}"
+    name: "{{ kvm_vmname }}"
+    cpu: "{{ kvm_cpu }}"
+    sockets: "{{ kvm_sockets }}"
+    cores: "{{ kvm_cores }}"
+    memory: "{{ kvm_memory_mb }}"
+    state: present
+    autostart: "{{ kvm_autostart }}"
+    acpi: "{{ kvm_acpi }}"
+    scsihw: "{{ kvm_scsihw }}"
+    ostype: "{{ kvm_ostype }}"
+    kvm: "{{ kvm_hardware_virtualization }}"
+    net: "{{ kvm_net }}"
+    ide: "{{ kvm_ide | default(omit) }}"
+    localtime: "{{ kvm_localtime }}"
+    startdate: "{{ kvm_startdate }}"
+    freeze: "{{ kvm_freeze }}"
+    boot: "{{ kvm_boot_order }}"
+    bios: "{{ kvm_bios }}"
+    onboot: "{{ kvm_onboot }}"
+    vmid: "{{ kvm_vmid | default(omit) }}"
+    agent: "{{ kvm_agent }}"
+    efidisk0: "{{ kvm_efidisk0 | default(omit) }}"
+    ciuser: "{{ kvm_ciuser | default(omit) }}"
+    cipassword: "{{ kvm_cipassword | default(omit) }}"
+    ciupgrade: "{{ kvm_ciupgrade | default(omit) }}"
+    ipconfig: "{{ kvm_ci_ipconfig | default(omit) }}"
+    nameservers: "{{ kvm_ci_nameservers | default(omit) }}"
+    searchdomains: "{{ kvm_ci_searchdomains | default(omit) }}"
+  delegate_to: localhost
+
+- name: Copy qcow2 disk image to host
+  when: kvm_disk_import is defined
+  ansible.builtin.copy:
+    src: "{{ kvm_disk_import.source_dir }}/{{ kvm_disk_import.image }}"
+    dest: "/var/lib/vz/import/{{ kvm_disk_import.image }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Import qcow2 disk image
+  when: kvm_disk_import is defined
+  community.proxmox.proxmox_disk:
+    api_host: "{{ kvm_proxmox_api_host }}"
+    api_user: "{{ kvm_proxmox_api_user }}"
+    api_password: "{{ kvm_proxmox_api_password | default(omit) }}"
+    api_token_id: "{{ kvm_proxmox_api_token_id | default(omit) }}"
+    api_token_secret: "{{ kvm_proxmox_api_token_secret | default(omit) }}"
+    validate_certs: "{{ kvm_validate_certs }}"
+    name: "{{ kvm_vmname }}"
+    state: present
+    import_from: "{{ kvm_import_datastore }}:import/{{ kvm_disk_import.image }}"
+    disk: "{{ kvm_disk_import.disk | default('scsi0') }}"
+    storage: "{{ kvm_disk_import.storage | default('local-lvm') }}"
+  register: kvm_task_import_disk
+  until: not kvm_task_import_disk.failed
+  retries: 6
+  delay: 5
+  delegate_to: localhost
+
+- name: Add extra disks
+  when: kvm_extra_disks is defined
+  community.proxmox.proxmox_disk:
+    api_host: "{{ kvm_proxmox_api_host }}"
+    api_user: "{{ kvm_proxmox_api_user }}"
+    api_password: "{{ kvm_proxmox_api_password | default(omit) }}"
+    api_token_id: "{{ kvm_proxmox_api_token_id | default(omit) }}"
+    api_token_secret: "{{ kvm_proxmox_api_token_secret | default(omit) }}"
+    validate_certs: "{{ kvm_validate_certs }}"
+    name: "{{ kvm_vmname }}"
+    state: present
+    disk: "{{ item.disk }}"
+    storage: "{{ item.storage | default('local-lvm') }}"
+    size: "{{ item.size }}"
+    format: "{{ item.format | default('raw') }}"
+  loop: "{{ kvm_extra_disks }}"
+  delegate_to: localhost
+
+- name: Power on VM
+  community.proxmox.proxmox_kvm:
+    api_host: "{{ kvm_proxmox_api_host }}"
+    api_user: "{{ kvm_proxmox_api_user }}"
+    api_password: "{{ kvm_proxmox_api_password | default(omit) }}"
+    api_token_id: "{{ kvm_proxmox_api_token_id | default(omit) }}"
+    api_token_secret: "{{ kvm_proxmox_api_token_secret | default(omit) }}"
+    validate_certs: "{{ kvm_validate_certs }}"
+    name: "{{ kvm_vmname }}"
+    node: "{{ kvm_proxmox_host }}"
+    state: started
+  delegate_to: localhost
+...

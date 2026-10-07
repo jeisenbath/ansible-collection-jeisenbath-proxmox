@@ -1,0 +1,3 @@
+{% for server in pve_ntp_servers %}
+server {{ server }} iburst
+{% endfor %}

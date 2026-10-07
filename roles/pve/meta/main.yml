@@ -1,0 +1,11 @@
+galaxy_info:
+  author: Josh Eisenbath
+  description: Configure proxmox PVE host
+
+  license: GPL-3.0-or-later
+
+  min_ansible_version: '2.16'
+
+  galaxy_tags: ['infrastructure']
+
+dependencies: []

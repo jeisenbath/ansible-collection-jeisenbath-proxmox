@@ -1,0 +1,6 @@
+---
+# defaults file for nosub
+nosub_temp_dir: /tmp
+nosub_version: '1.0.1'
+nosub_pkg_checksum: 51c6c7d2d9c4e05d425175be3f87a91b59762c368bdf90e323d03c3e8f305a1d
+...

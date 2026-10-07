@@ -1,0 +1,36 @@
+---
+# tasks file for nosub
+- name: Download
+  ansible.builtin.get_url:
+    url: "http://github.com/AWildLeon/NoNagProxmox/releases/download/{{ nosub_version }}/NoNagProxmox_{{ nosub_version }}+git-1_all.deb"
+    dest: "{{ nosub_temp_dir }}/NoNagProxmox_{{ nosub_version }}+git-1_all.deb"
+    mode: '0644'
+    owner: root
+    group: root
+    checksum: "{{ nosub_pkg_checksum }}"
+
+- name: Install
+  ansible.builtin.apt:
+    deb: "{{ nosub_temp_dir }}/NoNagProxmox_{{ nosub_version }}+git-1_all.deb"
+
+- name: Update subscription name
+  block:
+    - name: Set Product name
+      ansible.builtin.copy:
+        content: >
+          Proxmox No Subscription
+        dest: /etc/NoNagProxmox/ProductName
+        mode: '0644'
+
+    - name: Set PBSMessage
+      ansible.builtin.copy:
+        content: >
+          No Subscription
+        dest: /etc/NoNagProxmox/PBSMessage
+        mode: '0644'
+
+    - name: Add shop.maurer-it.com to /etc/hosts
+      ansible.builtin.lineinfile:
+        line: "127.0.0.1 shop.maurer-it.com"
+        path: /etc/hosts
+...

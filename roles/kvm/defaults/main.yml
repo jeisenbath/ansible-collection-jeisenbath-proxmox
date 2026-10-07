@@ -1,0 +1,27 @@
+---
+# defaults file for kvm
+# connection variables
+kvm_proxmox_api_host: "{{ proxmox_api_host }}"
+kvm_proxmox_api_user: "{{ proxmox_api_user }}"
+kvm_validate_certs: false
+# vars for kvm module
+kvm_proxmox_host: pve01
+kvm_cpu: host
+kvm_sockets: 1
+kvm_cores: 2
+kvm_memory_mb: 4096
+kvm_autostart: 'true'
+kvm_acpi: 'true'
+kvm_scsihw: virtio-scsi-pci
+kvm_ostype: l26
+kvm_hardware_virtualization: true
+kvm_localtime: true
+kvm_startdate: now
+kvm_freeze: false
+kvm_boot_order: order=scsi0;ide2;net0
+kvm_bios: seabios
+kvm_onboot: true
+kvm_agent: true
+# qcow2 import disk vars
+kvm_import_datastore: local
+...

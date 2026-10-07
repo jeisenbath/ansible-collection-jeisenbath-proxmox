@@ -1,0 +1,32 @@
+---
+# set up custom repositories
+- name: Remove default repository sources
+  when: pve_sources_remove_default
+  ansible.builtin.file:
+    state: absent
+    path: "{{ item }}"
+  loop:
+    - /etc/apt/sources.list.d/pve-enterprise.sources
+    - /etc/apt/sources.list.d/ceph.sources
+    - /etc/apt/sources.list.d/debian.sources
+
+- name: Add custom repositoy sources from templates
+  when: pve_custom_sources_templates is defined
+  ansible.builtin.template:
+    src: "{{ item.template }}"
+    dest: "/etc/apt/sources.list.d/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ pve_custom_sources_templates }}"
+
+- name: Add custom repositoy sources from files
+  when: pve_custom_sources_files is defined
+  ansible.builtin.copy:
+    src: "{{ item.file }}"
+    dest: "/etc/apt/sources.list.d/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ pve_custom_sources_files }}"
+...

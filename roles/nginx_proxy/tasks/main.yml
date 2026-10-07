@@ -1,0 +1,36 @@
+---
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Remove sites-enabled default
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+
+- name: Create proxmox.conf nginx config
+  ansible.builtin.template:
+    src: proxmox.conf.j2
+    dest: /etc/nginx/conf.d/proxmox.conf
+    mode: '0644'
+
+- name: Update nginx.service file
+  community.general.ini_file:
+    section: Unit
+    option: "{{ item.option }}"
+    value: "{{ item.value }}"
+    path: /etc/systemd/system/nginx.service.d/override.conf
+    mode: '0644'
+    state: present
+  loop:
+    - option: Requires
+      value: pve-cluster.service
+    - option: After
+      value: pve-cluster.service
+
+- name: Restart nginx service
+  ansible.builtin.systemd:
+    name: nginx.service
+    state: restarted
+...

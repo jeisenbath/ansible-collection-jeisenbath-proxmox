@@ -1,0 +1,75 @@
+---
+# tasks file for pve
+- name: Install sudo
+  ansible.builtin.apt:
+    name: sudo
+    state: present
+
+- name: Disable email notifications by creating /etc/pve/notifications.cfg
+  when: pve_disable_email_notifications
+  ansible.builtin.copy:
+    src: notifications.cfg
+    dest: /etc/pve/notifications.cfg
+    owner: root
+    group: root
+    mode: '0640'
+
+- name: Create custom apt repository sources
+  when: (pve_custom_sources_templates is defined) or (pve_custom_sources_files is defined)
+  ansible.builtin.include_tasks: custom_sources.yml
+
+- name: Update DNS
+  when: pve_nameservers is defined
+  ansible.builtin.template:
+    src: resolv.conf.j2
+    dest: /etc/resolv.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Setup NTP
+  ansible.builtin.template:
+    src: ntp.conf.j2
+    dest: /etc/chrony/conf.d/ntp.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ pve_timezone }}"
+
+- name: Disable HA and corosync services
+  when: pve_disable_services is defined
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ pve_disable_services }}"
+
+- name: Update OS
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: dist
+    cache_valid_time: 3600
+  notify: Reboot
+
+- name: Setup custom bash prompt with cafe number
+  when: pve_bash_prompt is defined
+  ansible.builtin.copy:
+    dest: /etc/profile.d/custom_prompt.sh
+    mode: '0755'
+    content: >
+      export PS1="{{ pve_bash_prompt }}"
+
+- name: Add consent text to /etc/pve/datacenter.cfg
+  ansible.builtin.copy:
+    dest: /etc/pve/datacenter.cfg
+    mode: '0644'
+    content: >
+      consent-text: "{{ pve_consent_text }}"
+      keyboard: en-us
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+...

@@ -1,0 +1,4 @@
+---
+# defaults file for nginx_proxy
+nginx_upstream_server: "{{ inventory_hostname }}"
+...
