@@ -1,0 +1,86 @@
+---
+# Integration tests for pdm_remote module
+- name: Add remote dataceter to PDM (check)
+  pdm_remote: &pdm_remote_add
+    pdm_server: "{{ pdm_test_server }}"
+    pdm_token_id: "{{ pdm_test_token_id }}"
+    pdm_token: "{{ pdm_test_token }}"
+    verify: false
+    state: present
+    remote_name: "{{ pve_test_remote_name }}"
+    remote_token_id: "{{ pve_test_remote_token_id }}"
+    remote_token: "{{ pve_test_remote_token }}"
+    remote_nodes: "{{ pve_test_remote_nodes }}"
+    remote_type: "{{ pve_test_remote_type }}"
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_remote_add_01
+
+- name: Add remote dataceter to PDM
+  pdm_remote:
+    <<: *pdm_remote_add
+  delegate_to: localhost
+  register: pdm_remote_add_02
+
+- name: Add remote dataceter to PDM (check) (idempotence)
+  pdm_remote:
+    <<: *pdm_remote_add
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_remote_add_03
+
+- name: Add remote dataceter to PDM (idempotence)
+  pdm_remote:
+    <<: *pdm_remote_add
+  delegate_to: localhost
+  register: pdm_remote_add_04
+
+- name: Add remote dataceter to PDM asserts
+  ansible.builtin.assert:
+    that:
+      - pdm_remote_add_01.changed
+      - pdm_remote_add_02.changed
+      - pdm_remote_add_02.data is defined
+      - pdm_remote_add_02.status is 200
+      - not pdm_remote_add_03.changed
+      - not pdm_remote_add_04.changed
+
+- name: Delete remote dataceter from PDM (check)
+  pdm_remote: &pdm_remote_delete
+    pdm_server: "{{ pdm_test_server }}"
+    pdm_token_id: "{{ pdm_test_token_id }}"
+    pdm_token: "{{ pdm_test_token }}"
+    verify: false
+    state: absent
+    remote_name: "{{ pve_test_remote_name }}"
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_remote_delete_01
+
+- name: Delete remote dataceter from PDM
+  pdm_remote:
+    <<: *pdm_remote_delete
+  delegate_to: localhost
+  register: pdm_remote_delete_02
+
+- name: Delete remote dataceter from PDM (check) (idempotence)
+  pdm_remote:
+    <<: *pdm_remote_delete
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_remote_delete_03
+
+- name: Delete remote dataceter from PDM (idempotence)
+  pdm_remote:
+    <<: *pdm_remote_delete
+  delegate_to: localhost
+  register: pdm_remote_delete_04
+
+- name: Delete remote dataceter from PDM asserts
+  ansible.builtin.assert:
+    that:
+      - pdm_remote_delete_01.changed
+      - pdm_remote_delete_02.changed
+      - not pdm_remote_delete_03.changed
+      - not pdm_remote_delete_04.changed
+...

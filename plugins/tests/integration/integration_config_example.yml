@@ -1,0 +1,12 @@
+---
+# pdm connection vars
+pdm_test_server:
+pdm_test_token_id:
+pdm_test_token:
+# vars for pdm_remote module
+pve_test_remote_name:
+pve_test_remote_token_id:
+pve_test_remote_token:
+pve_test_remote_nodes:
+pve_test_remote_type:
+...
