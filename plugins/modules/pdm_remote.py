@@ -9,9 +9,9 @@ __metaclass__ = type
 DOCUMENTATION = r'''
 ---
 module: pdm_remote
-short_description: 
+short_description: Manages Remotes on Proxmox Datacenter Manager.
 description:
-    - Adds or removes remotes to Proxmox Datacenter Manager
+    - Adds or removes remotes to Proxmox Datacenter Manager.
 version_added: "1.0.0"
 author:
     - "Josh Eisenbath (@jeisenbath)"
@@ -42,6 +42,7 @@ options:
             - Nodes should be in the format of [IP/domain name]:<port>,<ssl fingerprint>
         required: false
         type: list
+        elements: str
     remote_type:
         description: Type of remote datacenter.
         required: false
@@ -80,7 +81,7 @@ def main():
         remote_name=dict(required=True, type=str),
         remote_token_id=dict(required=False, type=str),
         remote_token=dict(required=False, type=str),
-        remote_nodes=dict(required=False, type=list),
+        remote_nodes=dict(required=False, type=list, elements='str'),
         remote_type=dict(required=False, default='pve', choices=['pve', 'pbs'], type=str),
         delete_token=dict(required=False, type='bool', default=False),
     )
@@ -100,11 +101,11 @@ def main():
         if module.params['state'] == 'present' and rc != 200:
             if not module.check_mode:
                 pdm.add_remote(
-                    authId = module.params['remote_token_id'],
-                    remoteId = module.params['remote_name'],
-                    token = module.params['remote_token'],
-                    nodes = module.params['remote_nodes'],
-                    remote_type = module.params['remote_type']
+                    authId=module.params['remote_token_id'],
+                    remoteId=module.params['remote_name'],
+                    token=module.params['remote_token'],
+                    nodes=module.params['remote_nodes'],
+                    remote_type=module.params['remote_type']
                 )
                 rc, remote = pdm.get_remote(module.params['remote_name'])
             changed = True
