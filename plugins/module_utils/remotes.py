@@ -7,9 +7,10 @@ __metaclass__ = type
 
 from ansible_collections.jeisenbath.proxmox.plugins.module_utils.pdm import Pdm
 
+
 class PdmRemotes(Pdm):
 
-    def __init__(self, pdmServer: str, tokenId: str, token: str, verify: bool=False):
+    def __init__(self, pdmServer: str, tokenId: str, token: str, verify: bool = False):
         super().__init__(pdmServer, tokenId, token, verify)
         self.remotesUrl = f'{self.baseUrl}/remotes'
 
@@ -21,7 +22,7 @@ class PdmRemotes(Pdm):
         status, resp = self.get(f'{self.remotesUrl}/remote/{remoteId}/config')
         return status, resp
 
-    def add_remote(self, authId: str, remoteId: str, nodes: list, token: str, remote_type: str='pve'):
+    def add_remote(self, authId: str, remoteId: str, nodes: list, token: str, remote_type: str = 'pve'):
         """
         Add a list of remote pve hosts to Proxmox Datacenter manager
         Args:
@@ -53,4 +54,3 @@ class PdmRemotes(Pdm):
         }
         status, resp = self.delete(f'{self.remotesUrl}/remote/{remoteId}', data=data)
         return status, resp
-

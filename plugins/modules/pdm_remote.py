@@ -68,21 +68,33 @@ EXAMPLES = r'''
 '''
 
 import json
+import traceback
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible_collections.jeisenbath.proxmox.plugins.module_utils.pdm import Pdm, pdm_argument_spec
+from ansible.module_utils.basic import missing_required_lib
+from ansible_collections.jeisenbath.proxmox.plugins.module_utils.pdm import pdm_argument_spec
 from ansible_collections.jeisenbath.proxmox.plugins.module_utils.remotes import PdmRemotes
+
+try:
+    import requests
+except ImportError:
+    HAS_REQUESTS = False
+    REQUESTS_IMPORT_ERROR = traceback.format_exc()
+else:
+    HAS_REQUESTS = True
+    REQUESTS_IMPORT_ERROR = None
+    requests.packages.urllib3.disable_warnings()
 
 
 def main():
     argument_spec = pdm_argument_spec()
     argument_spec.update(
-        state=dict(required=False, default='present', type=str, choices=['present', 'absent']),
-        remote_name=dict(required=True, type=str),
-        remote_token_id=dict(required=False, type=str),
-        remote_token=dict(required=False, type=str),
-        remote_nodes=dict(required=False, type=list, elements='str'),
-        remote_type=dict(required=False, default='pve', choices=['pve', 'pbs'], type=str),
+        state=dict(required=False, default='present', type='str', choices=['present', 'absent']),
+        remote_name=dict(required=True, type='str'),
+        remote_token_id=dict(required=False, type='str'),
+        remote_token=dict(required=False, type='str', no_log=True),
+        remote_nodes=dict(required=False, type='list', elements='str'),
+        remote_type=dict(required=False, default='pve', choices=['pve', 'pbs'], type='str'),
         delete_token=dict(required=False, type='bool', default=False),
     )
     module = AnsibleModule(
@@ -92,6 +104,10 @@ def main():
             ('state', 'present', ['remote_token_id', 'remote_token', 'remote_nodes']),
         ]
     )
+    if not HAS_REQUESTS:
+        module.fail_json(
+            msg=missing_required_lib('requests'),
+            exception=REQUESTS_IMPORT_ERROR)
     changed = False
     rc = None
     remote = {}
