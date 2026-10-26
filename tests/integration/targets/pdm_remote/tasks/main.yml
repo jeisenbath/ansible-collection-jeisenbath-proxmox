@@ -40,7 +40,7 @@
     that:
       - pdm_remote_add_01.changed
       - pdm_remote_add_02.changed
-      - pdm_remote_add_02.data is defined
+      - pdm_remote_add_02.remote is defined
       - pdm_remote_add_02.status is 200
       - not pdm_remote_add_03.changed
       - not pdm_remote_add_04.changed
