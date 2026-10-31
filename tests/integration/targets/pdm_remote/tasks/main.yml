@@ -7,11 +7,12 @@
     pdm_token: "{{ pdm_test_token }}"
     verify: false
     state: present
-    remote_name: "{{ pve_test_remote_name }}"
-    remote_token_id: "{{ pve_test_remote_token_id }}"
+    remote_id: "{{ pve_test_remote_id }}"
+    auth_id: "{{ pve_test_remote_auth_id }}"
     remote_token: "{{ pve_test_remote_token }}"
-    remote_nodes: "{{ pve_test_remote_nodes }}"
+    nodes: "{{ pve_test_remote_nodes }}"
     remote_type: "{{ pve_test_remote_type }}"
+    create_token: "{{ pve_test_remote_create_token }}"
   delegate_to: localhost
   check_mode: true
   register: pdm_remote_add_01
@@ -41,9 +42,13 @@
       - pdm_remote_add_01.changed
       - pdm_remote_add_02.changed
       - pdm_remote_add_02.remote is defined
-      - pdm_remote_add_02.status is 200
+      - pdm_remote_add_02.status == 200
       - not pdm_remote_add_03.changed
       - not pdm_remote_add_04.changed
+
+- name: Wait 30s
+  ansible.builtin.pause:
+    seconds: 30
 
 - name: Delete remote dataceter from PDM (check)
   pdm_remote: &pdm_remote_delete
@@ -52,7 +57,8 @@
     pdm_token: "{{ pdm_test_token }}"
     verify: false
     state: absent
-    remote_name: "{{ pve_test_remote_name }}"
+    remote_id: "{{ pve_test_remote_id }}"
+    delete_token: true
   delegate_to: localhost
   check_mode: true
   register: pdm_remote_delete_01

@@ -24,11 +24,11 @@ options:
         choices:
             - present
             - absent
-    remote_name:
+    remote_id:
         description: Name of the remote datacenter.
         required: true
         type: str
-    remote_token_id:
+    auth_id:
         description: Token ID for the remote datacenter.
         required: false
         type: str
@@ -36,13 +36,27 @@ options:
         description: Token for the remote datacenter.
         required: false
         type: str
-    remote_nodes:
+    nodes:
         description:
             - List of nodes on the remote datacenter.
             - Nodes should be in the format of [IP/domain name]:<port>,<ssl fingerprint>
         required: false
         type: list
-        elements: str
+        elements: dict
+        suboptions:
+            name:
+                description: IP or domain name of node
+                required: true
+                type: str
+            port:
+                description: HTTPS port for node's API.
+                required: false
+                default: '8006'
+                type: str
+            fingerprint:
+                description: SSL Fingerprint for node
+                required: true
+                type: str
     remote_type:
         description: Type of remote datacenter.
         required: false
@@ -51,6 +65,10 @@ options:
         choices:
             - pve
             - pbs
+    create_token:
+        description: Token name to optionally create on remote to use instead of token used to authenticate
+        required: false
+        type: str
     delete_token:
         description: Whether or not to delete token when removing a remote datacenter.
         required: false
@@ -90,19 +108,24 @@ def main():
     argument_spec = pdm_argument_spec()
     argument_spec.update(
         state=dict(required=False, default='present', type='str', choices=['present', 'absent']),
-        remote_name=dict(required=True, type='str'),
-        remote_token_id=dict(required=False, type='str'),
+        remote_id=dict(required=True, type='str'),
+        auth_id=dict(required=False, type='str'),
         remote_token=dict(required=False, type='str', no_log=True),
-        remote_nodes=dict(required=False, type='list', elements='str'),
+        nodes=dict(required=False, type='list', elements='dict', options=dict(
+            name=dict(required=True, type='str'),
+            port=dict(required=False, type='str', default='8006'),
+            fingerprint=dict(required=True, type='str')
+        )),
         remote_type=dict(required=False, default='pve', choices=['pve', 'pbs'], type='str'),
+        create_token=dict(required=False, type='str', no_log=False),
         delete_token=dict(required=False, type='bool', default=False),
     )
     module = AnsibleModule(
         argument_spec,
         supports_check_mode=True,
         required_if=[
-            ('state', 'present', ['remote_token_id', 'remote_token', 'remote_nodes']),
-        ]
+            ('state', 'present', ['auth_id', 'remote_token', 'nodes']),
+        ],
     )
     if not HAS_REQUESTS:
         module.fail_json(
@@ -113,21 +136,27 @@ def main():
     remote = {}
     try:
         pdm = PdmRemotes(module.params['pdm_server'], module.params['pdm_token_id'], module.params['pdm_token'], module.params['verify'])
-        rc, remote = pdm.get_remote(module.params['remote_name'])
+        rc, remote = pdm.get_remote(module.params['remote_id'])
         if module.params['state'] == 'present' and rc != 200:
             if not module.check_mode:
-                pdm.add_remote(
-                    authId=module.params['remote_token_id'],
-                    remoteId=module.params['remote_name'],
-                    token=module.params['remote_token'],
-                    nodes=module.params['remote_nodes'],
-                    remote_type=module.params['remote_type']
-                )
-                rc, remote = pdm.get_remote(module.params['remote_name'])
+                nodeList = []
+                for node in module.params['nodes']:
+                    nodeList.append(f'{node["name"]}:{node["port"]},fingerprint={node["fingerprint"]}')
+                add_remote_args = {
+                    'authId': module.params['auth_id'],
+                    'token': module.params['remote_token'],
+                    'remoteId': module.params['remote_id'],
+                    'nodes': nodeList,
+                    'remote_type': module.params['remote_type']
+                }
+                if module.params['create_token']:
+                    add_remote_args['create_token'] = module.params['create_token']
+                rc, remote = pdm.add_remote(**add_remote_args)
+                rc, remote = pdm.get_remote(module.params['remote_id'])
             changed = True
         if module.params['state'] == 'absent' and rc == 200:
             if not module.check_mode:
-                pdm.delete_remote(module.params['remote_name'], module.params['delete_token'])
+                pdm.delete_remote(module.params['remote_id'], module.params['delete_token'])
             changed = True
         if rc == 200 and remote:
             remote = json.loads(remote)

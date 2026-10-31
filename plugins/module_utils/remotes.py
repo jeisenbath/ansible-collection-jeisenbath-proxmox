@@ -22,7 +22,15 @@ class PdmRemotes(Pdm):
         status, resp = self.get(f'{self.remotesUrl}/remote/{remoteId}/config')
         return status, resp
 
-    def add_remote(self, authId: str, remoteId: str, nodes: list, token: str, remote_type: str = 'pve'):
+    def add_remote(
+        self,
+        authId: str,
+        remoteId: str,
+        nodes: list,
+        token: str,
+        remote_type: str = 'pve',
+        create_token: str = None
+    ):
         """
         Add a list of remote pve hosts to Proxmox Datacenter manager
         Args:
@@ -42,6 +50,8 @@ class PdmRemotes(Pdm):
             'token': token,
             'type': remote_type
         }
+        if create_token:
+            data['create-token'] = create_token
         status, resp = self.post(f'{self.remotesUrl}/remote', data)
         return status, resp
 
