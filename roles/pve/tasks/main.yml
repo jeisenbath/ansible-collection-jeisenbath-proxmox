@@ -1,9 +1,14 @@
 ---
 # tasks file for pve
+- name: Create custom apt repository sources
+  when: (pve_custom_sources_templates is defined) or (pve_custom_sources_files is defined)
+  ansible.builtin.include_tasks: custom_sources.yml
+
 - name: Install sudo
   ansible.builtin.apt:
     name: sudo
     state: present
+    update_cache: true
 
 - name: Disable email notifications by creating /etc/pve/notifications.cfg
   when: pve_disable_email_notifications
@@ -13,10 +18,6 @@
     owner: root
     group: root
     mode: '0640'
-
-- name: Create custom apt repository sources
-  when: (pve_custom_sources_templates is defined) or (pve_custom_sources_files is defined)
-  ansible.builtin.include_tasks: custom_sources.yml
 
 - name: Update DNS
   when: pve_nameservers is defined
