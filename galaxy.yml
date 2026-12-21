@@ -10,8 +10,6 @@ license:
 tags:
   - proxmox
   - infrastructure
-dependencies:
-  - community.proxmox
 repository: https://github.com/jeisenbath/ansible-collection-jeisenbath-proxmox
 documentation: https://github.com/jeisenbath/ansible-collection-jeisenbath-proxmox
 homepage: https://github.com/jeisenbath/ansible-collection-jeisenbath-proxmox
