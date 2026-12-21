@@ -7,5 +7,3 @@ galaxy_info:
   min_ansible_version: '2.16'
 
   galaxy_tags: ['infrastructure']
-
-dependencies: []
