@@ -116,6 +116,8 @@ def main():
     resp = {}
     key = module.params['key']
     node = module.params['node']
+    rc = None
+    respJson = None
     try:
         pdm = PdmSubscriptions(module.params['pdm_server'], module.params['pdm_token_id'], module.params['pdm_token'], module.params['verify'])
         if module.params['state'] == 'auto':
@@ -164,7 +166,14 @@ def main():
     except Exception as PdmException:
         module.fail_json(msg=f'PDM API failure: {PdmException}. Resp code: {rc}, response: {resp}')
 
-    module.exit_json(changed=changed, status=rc, response=respJson)
+    exitArgs = {
+        "changed": changed
+    }
+    if rc:
+        exitArgs["status"] = rc
+    if respJson:
+        exitArgs["data"] = respJson
+    module.exit_json(**exitArgs)
 
 
 if __name__ == "__main__":
