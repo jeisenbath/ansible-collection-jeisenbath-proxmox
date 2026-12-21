@@ -17,10 +17,9 @@ author:
     - "Josh Eisenbath (@jeisenbath)"
 options:
     state:
-        description:
+        description: State of the subscription.
         required: true
         type: str
-        default: present
         choices:
             - present
             - absent
@@ -30,11 +29,11 @@ options:
         required: false
         type: str
     node:
-        description:
+        description: Name of the node on the remote datacenter.
         required: false
         type: str
     key:
-        description:
+        description: Subscription key to assign/remove. When I(state=present) and not defined, will choose next unused key from all keys.
         required: false
         type: str
 extends_documentation_fragment:
@@ -45,6 +44,10 @@ requirements:
 '''
 
 EXAMPLES = r'''
+
+'''
+
+RETURN = r'''
 
 '''
 
@@ -70,10 +73,10 @@ else:
 def main():
     argument_spec = pdm_argument_spec()
     argument_spec.update(
-        state=dict(required=True, default='present', type='str', choices=['present', 'absent', 'auto']),
+        state=dict(required=True, type='str', choices=['present', 'absent', 'auto']),
         remote_id=dict(required=False, type='str'),
         node=dict(required=False, type='str'),
-        key=dict(required=False, type='str'),
+        key=dict(required=False, type='str', no_log=False),
     )
     module = AnsibleModule(
         argument_spec,

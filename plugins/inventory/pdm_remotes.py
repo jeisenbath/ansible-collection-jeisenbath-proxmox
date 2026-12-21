@@ -156,7 +156,7 @@ class InventoryModule(BaseInventoryPlugin, Cacheable, Constructable):
             self.display.vvv("Building inventory from query data...")
             for remote in resources:
                 node_hostvars = {}
-                node_hostname = f'{remote['remote']}.{self.get_option("domain")}'
+                node_hostname = f'{remote["remote"]}.{self.get_option("domain")}'
                 nodeList = []
                 qemuList = []
                 lxcList = []

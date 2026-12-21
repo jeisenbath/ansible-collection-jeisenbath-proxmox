@@ -22,7 +22,7 @@ class PdmSubscriptions(Pdm):
         status, resp = self.get(f'{self.subscriptionsUrl}/keys/{key}')
         return status, resp
 
-    def assign_key(self, key, node, remote, digest = None):
+    def assign_key(self, key, node, remote, digest=None):
         data = {
             "key": key,
             "node": node,
@@ -42,7 +42,7 @@ class PdmSubscriptions(Pdm):
         status, resp = self.delete(f'{self.subscriptionsUrl}/keys/{key}/assignment', data)
         return status, resp
 
-    def queue_clear(self, node, remoteId, digest = None):
+    def queue_clear(self, node, remoteId, digest=None):
         data = {
             "node": node,
             "remote": remoteId,
@@ -64,7 +64,7 @@ class PdmSubscriptions(Pdm):
         status, resp = self.post(f'{self.subscriptionsUrl}/bulk-assign', data)
         return status, resp
 
-    def apply_pending(self, digest = None):
+    def apply_pending(self, digest=None):
         data = {}
         if digest:
             data["digest"] = digest
