@@ -33,7 +33,7 @@ class PdmSubscriptions(Pdm):
         status, resp = self.post(f'{self.subscriptionsUrl}/keys/{key}/assignment', data)
         return status, resp
 
-    def unassign_key(self, key, digest):
+    def unassign_key(self, key, digest=None):
         data = {
             "key": key
         }

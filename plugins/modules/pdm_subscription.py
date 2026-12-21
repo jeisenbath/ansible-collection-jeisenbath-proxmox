@@ -70,6 +70,27 @@ else:
     requests.packages.urllib3.disable_warnings()
 
 
+def get_next_key(pdm):
+    key = None
+    rc, keys = pdm.get_keys()
+    keysJson = json.loads(keys)
+    for k in keysJson["data"]:
+        if "node" not in k:
+            key = k["key"]
+            break
+    return key
+
+
+def get_assigned_key(pdm, node):
+    key = None
+    rc, keys = pdm.get_keys()
+    keysJson = json.loads(keys)
+    for k in keysJson["data"]:
+        if "node" in k and k["node"] == node:
+            key = k["key"]
+            break
+    return key
+
 def main():
     argument_spec = pdm_argument_spec()
     argument_spec.update(
@@ -93,6 +114,8 @@ def main():
     changed = False
     rc = None
     resp = {}
+    key = module.params['key']
+    node = module.params['node']
     try:
         pdm = PdmSubscriptions(module.params['pdm_server'], module.params['pdm_token_id'], module.params['pdm_token'], module.params['verify'])
         if module.params['state'] == 'auto':
@@ -110,25 +133,34 @@ def main():
             changed = True
         if module.params['state'] == 'present':
             remote_rc, remote = pdm.get_remote(module.params['remote_id'])
-            key = module.params['key']
             if not key:
-                key_list = json.loads(pdm.get_keys())
-                for k in key_list:
-                    if not k["node"]:
-                        key = k["key"]
-                        break
-            if not module.check_mode:
-                rc, resp = pdm.assign_key(key, module.params['node'], module.params['remote_id'])
-                apply_rc, apply_resp = pdm.apply_pending()
-                respJson = json.loads(resp)
-            changed = True
+                key = get_next_key(pdm)
+            if key:
+                check_rc, check_resp = pdm.get_key(key)
+                checkJson = json.loads(check_resp)
+                if 'node' not in checkJson:
+                    if not module.check_mode:
+                        rc, resp = pdm.assign_key(key, module.params['node'], module.params['remote_id'])
+                        apply_rc, apply_resp = pdm.apply_pending()
+                        respJson = json.loads(apply_resp)
+                    changed = True
+            else:
+                module.fail_json(f'No key provided, and no keys found unassigned.')
         if module.params['state'] == 'absent':
-            if not module.check_mode:
-                clear_rc, clear_resp = pdm.queue_clear(module.params['node'], module.params['remote_id'])
-                un_rc, un_resp = pdm.unassign_key(key)
-                apply_rc, apply_resp = pdm.apply_pending()
-                respJson = json.loads(resp)
-            changed = True
+            if not key:
+                key = get_assigned_key(pdm, node)
+            if key:
+                check_rc, check_resp = pdm.get_key(key)
+                checkJson = json.loads(check_resp)
+                if 'node' in checkJson:
+                    if checkJson['node'] != node:
+                        module.fail_json(msg=f'Key {key} is assigned to node {checkJson["node"]}, not {node}!')
+                    if not module.check_mode:
+                        clear_rc, clear_resp = pdm.queue_clear(node, module.params['remote_id'])
+                        un_rc, un_resp = pdm.unassign_key(key)
+                        apply_rc, apply_resp = pdm.apply_pending()
+                        respJson = json.loads(un_resp)
+                    changed = True
     except Exception as PdmException:
         module.fail_json(msg=f'PDM API failure: {PdmException}. Resp code: {rc}, response: {resp}')
 
