@@ -135,7 +135,7 @@ def main():
                         keyJson = json.loads(keyResp)
                     changed = True
             else:
-                module.fail_json(f'No key provided, and no keys found unassigned.')
+                module.fail_json('No key provided, and no keys found unassigned.')
         if module.params['state'] == 'absent':
             if not key:
                 key = get_assigned_key(pdm, node)
