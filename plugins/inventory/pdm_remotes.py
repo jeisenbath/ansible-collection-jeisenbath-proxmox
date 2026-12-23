@@ -70,10 +70,9 @@ EXAMPLES = r'''
 
 import json
 from ansible.errors import AnsibleError, AnsibleParserError
-from ansible.module_utils._text import to_text, to_native
+from ansible.module_utils._text import to_native
 from ansible.utils.display import Display
 from ansible.parsing.yaml.objects import AnsibleVaultEncryptedUnicode
-from ansible.module_utils.six import raise_from
 
 
 display = Display()
@@ -188,11 +187,17 @@ class InventoryModule(BaseInventoryPlugin, Cacheable, Constructable):
 
     def get_hosts(self):
         resourcesUrl = f'https://{self.get_option("pdm_server")}:{self.get_option("port")}/api2/json/resources/list'
+        token = self.get_option('token')
+        if isinstance(token, AnsibleVaultEncryptedUnicode):
+            token = token.data
         headers = {
-            'Authorization': f'PDMAPIToken {self.get_option("token_id")}:{self.get_option("token")}'
+            'Authorization': f'PDMAPIToken {self.get_option("token_id")}:{token}'
         }
-        resp = requests.get(resourcesUrl, headers=headers, verify=self.get_option("verify"))
-        remoteResources = json.loads(resp.text)
+        try:
+            resp = requests.get(resourcesUrl, headers=headers, verify=self.get_option("verify"))
+            remoteResources = json.loads(resp.text)
+        except Exception as e:
+            raise AnsibleError(f'Failed to query remote resources    {to_native(e)}')
 
         # returns a list of dicts of remotes, with keys "remote" and "resources"
         # "resources" then is a list of guests which include vms, containers, and templates
