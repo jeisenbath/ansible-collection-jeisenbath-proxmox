@@ -23,7 +23,6 @@ options:
         choices:
             - present
             - absent
-            - auto
     remote_id:
         description: Name of the remote datacenter.
         required: false
@@ -95,7 +94,7 @@ def get_assigned_key(pdm, node):
 def main():
     argument_spec = pdm_argument_spec()
     argument_spec.update(
-        state=dict(required=True, type='str', choices=['present', 'absent', 'auto']),
+        state=dict(required=True, type='str', choices=['present', 'absent']),
         remote_id=dict(required=False, type='str'),
         node=dict(required=False, type='str'),
         key=dict(required=False, type='str', no_log=False),
@@ -113,36 +112,21 @@ def main():
             msg=missing_required_lib('requests'),
             exception=REQUESTS_IMPORT_ERROR)
     changed = False
-    rc = None
-    resp = {}
     key = module.params['key']
     node = module.params['node']
     lastRc = None
     lastRespJson = None
     keyJson = None
+    proposal = None
     try:
         pdm = PdmSubscriptions(module.params['pdm_server'], module.params['pdm_token_id'], module.params['pdm_token'], module.params['verify'])
-        if module.params['state'] == 'auto':
-            if not module.check_mode:
-                # generate auto assign proposal
-                lastRc, autoResp = pdm.auto_assign()
-                autoRespJson = json.loads(autoResp)
-                lastRespJson = autoRespJson
-                proposal = autoRespJson["assignments"]
-                # submit auto assign proposal
-                lastRc, bulkResp = pdm.bulk_assign(proposal)
-                lastRespJson = json.loads(bulkResp)
-                # Apply pending changes
-                lastRc, applyResp = pdm.apply_pending()
-                lastRespJson = json.loads(applyResp)
-            changed = True
         if module.params['state'] == 'present':
             if not key:
                 key = get_next_key(pdm)
             if key:
                 lastRc, keyResp = pdm.get_key(key)
                 keyJson = json.loads(keyResp)
-                if 'node' not in keyJson:
+                if 'node' not in keyJson['data']:
                     if not module.check_mode:
                         lastRc, resp = pdm.assign_key(key, module.params['node'], module.params['remote_id'])
                         lastRc, apply_resp = pdm.apply_pending()
@@ -158,8 +142,8 @@ def main():
             if key:
                 lastRc, keyResp = pdm.get_key(key)
                 keyJson = json.loads(keyResp)
-                if 'node' in keyJson:
-                    if keyJson['node'] != node:
+                if 'node' in keyJson['data']:
+                    if keyJson['data']['node'] != node:
                         module.fail_json(msg=f'Key {key} is assigned to node {keyJson["node"]}, not {node}!')
                     if not module.check_mode:
                         lastRc, clear_resp = pdm.queue_clear(node, module.params['remote_id'])

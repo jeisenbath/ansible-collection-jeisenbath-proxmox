@@ -24,7 +24,6 @@ class PdmSubscriptions(Pdm):
 
     def assign_key(self, key, node, remote, digest=None):
         data = {
-            "key": key,
             "node": node,
             "remote": remote
         }
@@ -34,9 +33,7 @@ class PdmSubscriptions(Pdm):
         return status, resp
 
     def unassign_key(self, key, digest=None):
-        data = {
-            "key": key
-        }
+        data = {}
         if digest:
             data["digest"] = digest
         status, resp = self.delete(f'{self.subscriptionsUrl}/keys/{key}/assignment', data)
