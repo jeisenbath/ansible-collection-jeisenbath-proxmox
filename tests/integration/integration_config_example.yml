@@ -10,4 +10,7 @@ pve_test_remote_token:
 pve_test_remote_nodes:
 pve_test_remote_type:
 pve_test_remote_create_token:
+# vars for pdm_subscription module
+pdm_test_subscription_node:
+pdm_test_subscription_key: # optional, leave undefined to test module grabbing next available key
 ...

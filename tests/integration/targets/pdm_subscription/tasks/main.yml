@@ -1,0 +1,90 @@
+---
+# Integration tests for pdm_remote module
+- name: Add subscription key to remote node (check)
+  pdm_subscription: &pdm_subscription_add
+    pdm_server: "{{ pdm_test_server }}"
+    pdm_token_id: "{{ pdm_test_token_id }}"
+    pdm_token: "{{ pdm_test_token }}"
+    verify: false
+    state: present
+    remote_id: "{{ pve_test_remote_id }}"
+    node: "{{ pdm_test_subscription_node }}"
+    key: "{{ pdm_test_subscription_key | default(omit) }}"
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_key_add_01
+
+- name: Add subscription key to remote node
+  pdm_subscription:
+    <<: *pdm_subscription_add
+  delegate_to: localhost
+  register: pdm_key_add_02
+
+- name: Add subscription key to remote node (check) (idempotence)
+  pdm_subscription:
+    <<: *pdm_subscription_add
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_key_add_03
+
+- name: Add subscription key to remote node (idempotence)
+  pdm_subscription:
+    <<: *pdm_subscription_add
+  delegate_to: localhost
+  register: pdm_key_add_04
+
+- name: Add subscription key to remote node asserts
+  ansible.builtin.assert:
+    that:
+      - pdm_key_add_01.changed
+      - pdm_key_add_02.changed
+      - pdm_key_add_02.key is defined
+      - pdm_key_add_02.status == 200
+      - not pdm_key_add_03.changed
+      - not pdm_key_add_04.changed
+
+- name: Wait 30s
+  ansible.builtin.pause:
+    seconds: 30
+
+- name: Delete subscription key from remote node (check)
+  pdm_subscription: &pdm_subscription_remove
+    pdm_server: "{{ pdm_test_server }}"
+    pdm_token_id: "{{ pdm_test_token_id }}"
+    pdm_token: "{{ pdm_test_token }}"
+    verify: false
+    remote_id: "{{ pve_test_remote_id }}"
+    node: "{{ pdm_test_subscription_node }}"
+    key: "{{ pdm_test_subscription_key | default(omit) }}"
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_key_remove_01
+
+- name: Delete subscription key from remote node
+  pdm_subscription:
+    <<: *pdm_subscription_remove
+  delegate_to: localhost
+  register: pdm_key_remove_02
+
+- name: Delete subscription key from remote node (check) (idempotence)
+  pdm_subscription:
+    <<: *pdm_subscription_remove
+  delegate_to: localhost
+  check_mode: true
+  register: pdm_key_remove_03
+
+- name: Delete subscription key from remote node (idempotence)
+  pdm_subscription:
+    <<: *pdm_subscription_remove
+  delegate_to: localhost
+  register: pdm_key_remove_04
+
+- name: Delete subscription key from remote node asserts
+  ansible.builtin.assert:
+    that:
+      - pdm_key_remove_01.changed
+      - pdm_key_remove_02.changed
+      - pdm_key_remove_02.key is defined
+      - not pdm_key_remove_03.changed
+      - not pdm_key_remove_04.changed
+...
