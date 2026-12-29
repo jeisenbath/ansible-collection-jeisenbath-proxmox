@@ -43,11 +43,48 @@ requirements:
 '''
 
 EXAMPLES = r'''
-
+- name: Manage subscription key on host
+  jeisenbath.proxmox.pdm_subscription:
+    pdm_server: mypdmserver.domain.com
+    pdm_token_id: ansible@pdm!ansible
+    pdm_token: "{{ my_secret_token }}"
+    verify: false
+    state: present
+    remote_id: "{{ inventory_hostname }}"
+    node: pve_node_1
+    key: "{{ subscription_key | default(omit) }}
+  delegate_to: localhost
 '''
 
 RETURN = r'''
-
+status:
+    description: HTTP response code of last API call.
+    returned: always
+    type: int
+    sample: 200
+response:
+    description: HTTP Response data from last API call.
+    returned: When data is in last API call.
+    type: dict
+    sample: {
+        "data": "UPID:hostname:00000001:00000002:00000003:00000004:subscription-apply-pending::ansible@pdm!ansible:"
+    }
+key:
+    description: Information about the assigned or removed key.
+    returned: always
+    type: dict
+    sample: {
+        "data": {
+            "key": "your_key",
+            "level": "Standard",
+            "node": "your_node",
+            "product-type": "pve",
+            "remote": "your_remote",
+            "source": "manual",
+            "status": "notfound"
+        }
+        "digest": "aad9898de8123aa8de11818181818"
+    }
 '''
 
 import json
@@ -117,7 +154,6 @@ def main():
     lastRc = None
     lastRespJson = None
     keyJson = None
-    proposal = None
     try:
         pdm = PdmSubscriptions(module.params['pdm_server'], module.params['pdm_token_id'], module.params['pdm_token'], module.params['verify'])
         if module.params['state'] == 'present':
@@ -165,8 +201,6 @@ def main():
         exitArgs["response"] = lastRespJson
     if keyJson:
         exitArgs["key"] = keyJson
-    if proposal:
-        exitArgs["bulk_proposal"] = proposal
     module.exit_json(**exitArgs)
 
 
