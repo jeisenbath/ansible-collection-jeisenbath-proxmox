@@ -52,7 +52,7 @@ EXAMPLES = r'''
     state: present
     remote_id: "{{ inventory_hostname }}"
     node: pve_node_1
-    key: "{{ subscription_key | default(omit) }}
+    key: "{{ subscription_key | default(omit) }}"
   delegate_to: localhost
 '''
 
@@ -82,7 +82,7 @@ key:
             "remote": "your_remote",
             "source": "manual",
             "status": "notfound"
-        }
+        },
         "digest": "aad9898de8123aa8de11818181818"
     }
 '''
