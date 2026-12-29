@@ -82,7 +82,52 @@ requirements:
 '''
 
 EXAMPLES = r'''
+- name: Add remote cluster to PDM, and create token id 'pdm' on remote
+  jeisenbath.proxmox.pdm_remote:
+    pdm_server: mypdmserver.domain.com
+    pdm_token_id: ansible@pdm!ansible
+    pdm_token: "{{ my_pdm_secret_token }}"
+    verify: false
+    state: present
+    remote_id: "{{ remote_cluster_name }}"
+    auth_id: ansible@pve!ansible
+    remote_token: "{{ my_pve_secret_token }}"
+    create_token: pdm
+    nodes:
+      - name: "{{ cluster_host_1 }}"
+        port: 8006
+        fingerprint: "{{ pve_ssl_fingerprint_1 }}"
+      - name: "{{ cluster_host_2 }}"
+        port: 8006
+        fingerprint: "{{ pve_ssl_fingerprint_2 }}"
+      - name: "{{ cluster_host_3 }}"
+        port: 8006
+        fingerprint: "{{ pve_ssl_fingerprint_3 }}"
+  delegate_to: localhost
+'''
 
+RETURN = r'''
+status:
+    description: HTTP response code of last API call.
+    returned: always
+    type: int
+    sample: 200
+remote:
+    description: HTTP Response data about the managed remote.
+    returned: always
+    type: dict
+    sample: {
+        "data": {
+            "authid": "ansible@pve!pdm",
+            "id": "prox-cluster",
+            "nodes": [
+                "192.168.1.1:8006,fingerprint=your_fingerprint",
+                "192.168.1.2:8006,fingerprint=your_fingerprint"
+            ],
+            "token": "",
+            "type": "pve"
+        }
+    }
 '''
 
 import json
